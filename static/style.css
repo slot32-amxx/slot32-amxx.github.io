@@ -34,12 +34,6 @@ p { margin: 0 0 14px; }
 .button:hover { background: var(--green); color: #14171a; }
 
 section { padding: 0 0 44px; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
-.head h2 { margin: 0; }
-.slots { display: grid; grid-template-columns: repeat(16, 10px); gap: 4px; }
-.slots b { height: 10px; background: var(--line); }
-.slots .on { background: var(--green); }
-
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 14px; font-weight: normal; color: var(--dim); }
 th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -53,9 +47,6 @@ section > table:not(.list) { margin-bottom: 16px; }
 .list .name p { margin: 4px 0 0; font-size: 15px; }
 .list .date, .list .get, .list .num { white-space: nowrap; }
 .list .get { text-align: right; }
-
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; padding-top: 8px; }
-.facts p { color: var(--dim); font-size: 15px; margin: 8px 0 0; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 20px 24px; align-items: end; padding-bottom: 44px; }
 .shots a { color: var(--dim); font-size: 14px; text-decoration: none; }
@@ -87,7 +78,5 @@ footer p { margin: 0 0 6px; }
 	.list td { border: 0; padding: 0; }
 	.list .num, .list .date { display: inline-block; margin: 10px 12px 12px 0; }
 	.list .get { text-align: left; }
-	.slots { grid-template-columns: repeat(16, 7px); gap: 3px; }
-	.slots b { height: 7px; }
 	.version .get { margin-left: 0; width: 100%; }
 }

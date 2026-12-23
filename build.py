@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 OWNER = "slot32-amxx"
 SITE = "https://slot32-amxx.github.io"
-SLOTS = 32
+# The languages AMX Mod X ships with
+LANGUAGES = "en de sr tr fr sv da pl nl es bp cz fi bg ro hu lt sk mk hr bs ru cn al pt".split()
 # Sections of the README that go to the page of the plugin, in this order
 SECTIONS = ["Features", "Requirements", "Installation", "Commands", "Configuration", "Console message", "For developers"]
 
@@ -60,6 +61,13 @@ def load(name):
     summary = re.sub(r"^AMX Mod X plugin for Counter-Strike 1\.6 that (\w)", lambda m: m[1].upper(), summary)
     slug = title.lower()
 
+    # The badge in the README of the plugin reads this file. It is about the main branch, where translators work
+    lang = request(f"{api}/contents/addons/amxmodx/data/lang/{name.split('/')[-1].replace('-', '_')}.txt", raw=True).decode()
+    percent = translated(lang)
+    (DIST / slug).mkdir(parents=True, exist_ok=True)
+    badge = {"schemaVersion": 1, "label": "translations", "message": f"{percent}%", "color": "brightgreen" if percent == 100 else "yellow"}
+    (DIST / slug / "translations.json").write_text(json.dumps(badge), "utf-8")
+
     pictures = []
     for alt, path in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", section(readme, "Screenshots")):
         file = DIST / slug / Path(path).name
@@ -80,6 +88,19 @@ def load(name):
     sections = [(s, render(section(readme, s), repo, tag)) for s in SECTIONS]
     return {"title": title, "slug": slug, "summary": summary, "repo": repo, "pictures": pictures, "versions": versions,
             "sections": [(s, text) for s, text in sections if text]}
+
+
+def translated(text):
+    """Percentage of translated messages, counted as in tests/check_lang.py of the plugins."""
+    languages, current = {}, None
+    for line in text.splitlines():
+        if match := re.fullmatch(r"\[(\w\w)\]", line.strip()):
+            current = languages.setdefault(match[1], set())
+        elif current is not None and (match := re.match(r"(\w+) = .", line)):
+            current.add(match[1])
+    codes = {*LANGUAGES, *languages}
+    done = sum(len(languages.get(code, set()) & languages["en"]) for code in codes)
+    return done * 100 // (len(codes) * len(languages["en"]))
 
 
 def day(date):
@@ -130,21 +151,13 @@ def home_page(plugins):
 <td class="date">{day(p["versions"][0]["date"])}</td>
 <td class="get">{download(p["versions"][0]).split(" <span")[0]}</td>
 </tr>''' for p in plugins)
-    slots = "".join(f'<b{" class=on" if i < len(plugins) else ""}></b>' for i in range(max(SLOTS, len(plugins))))
-    count = f'{len(plugins)} plugin{"s" if len(plugins) != 1 else ""}'
     return f'''
 <div class="intro home">
-<h1>Free plugins for your own Counter-Strike 1.6 server</h1>
-<p class="lead">Open source, for AMX Mod X 1.9 and 1.10 on ReHLDS and ReGameDLL_CS.</p>
+<h1>Plugins for Counter-Strike 1.6 servers</h1>
+<p class="lead">Slot32 is a set of open-source AMX Mod X plugins. They need AMX Mod X 1.9 or 1.10, ReHLDS, ReGameDLL_CS and ReAPI. Each one is installed separately.</p>
 </div>
 <section>
-<div class="head"><h2>Plugins</h2><div class="slots" role="img" aria-label="{count} so far">{slots}</div></div>
-<table class="list"><thead><tr><th>Name</th><th>Version</th><th>Released</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
-</section>
-<section class="facts">
-<div><h3>Nothing extra to install</h3><p>Each plugin works on its own. There is no core plugin, no license key and no registration.</p></div>
-<div><h3>Tested on a real server</h3><p>Before a release, bots run the commands of the plugin on ReHLDS with both versions of AMX Mod X.</p></div>
-<div><h3>25 languages</h3><p>Players read the messages in the language set in AMX Mod X. You can edit any text.</p></div>
+<table class="list"><thead><tr><th>Plugin</th><th>Version</th><th>Released</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
 </section>'''
 
 
@@ -157,7 +170,7 @@ def main():
     shutil.copytree(ROOT / "static", DIST)
     plugins = sorted((load(name) for name in names), key=lambda p: p["versions"][0]["date"], reverse=True)
 
-    page("", "Slot32: free plugins for Counter-Strike 1.6 servers", "Free open-source AMX Mod X plugins for your own Counter-Strike 1.6 server.", home_page(plugins), 0)
+    page("", "Slot32: plugins for Counter-Strike 1.6 servers", "Open-source AMX Mod X plugins for Counter-Strike 1.6 servers.", home_page(plugins), 0)
     for p in plugins:
         page(p["slug"], f'{p["title"]}: plugin for Counter-Strike 1.6', p["summary"], plugin_page(p), 1)
     page("404.html", "Page not found", "There is no such page.", '<div class="intro"><h1>There is no such page</h1><p class="lead"><a href="/">See all plugins</a></p></div>', 0)
