@@ -17,7 +17,7 @@ SITE = "https://slot32-amxx.github.io"
 # The languages AMX Mod X ships with
 LANGUAGES = "en de sr tr fr sv da pl nl es bp cz fi bg ro hu lt sk mk hr bs ru cn al pt".split()
 # Sections of the README that go to the page of the plugin, in this order
-SECTIONS = ["Features", "Requirements", "Installation", "Commands", "Configuration", "Console message", "For developers"]
+SECTIONS = ["Features", "Requirements", "Installation", "Commands", "Configuration", "Shared settings", "For developers"]
 
 
 def request(url, data=None, raw=False):
