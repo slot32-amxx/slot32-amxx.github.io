@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 OWNER = "slot32-amxx"
 SITE = "https://slot32-amxx.github.io"
+INCLUDE = f"{OWNER}/slot32-inc"
 # The languages AMX Mod X ships with
 LANGUAGES = "en de sr tr fr sv da pl nl es bp cz fi bg ro hu lt sk mk hr bs ru cn al pt".split()
 # Sections of the README that go to the page of the plugin, in this order
@@ -161,6 +162,21 @@ def home_page(plugins):
 </section>'''
 
 
+def settings_page():
+    """The settings are described only in the README of the shared include, plugins link to this page."""
+    api = f"https://api.github.com/repos/{INCLUDE}"
+    tag = json.loads(request(f"{api}/releases/latest"))["tag_name"]
+    text = section(request(f"{api}/contents/README.md?ref={tag}", raw=True).decode().replace("\r\n", "\n"), "Shared settings")
+    if not text:
+        raise SystemExit(f"{INCLUDE} does not describe the shared settings")
+    return f'''
+<div class="intro">
+<h1>Shared settings</h1>
+<p class="lead">Settings that all Slot32 plugins on a server have in common.</p>
+</div>
+<section>{render(text, INCLUDE, tag)}</section>'''
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plugins", nargs="+", help="repositories to use instead of plugins.json")
@@ -173,8 +189,9 @@ def main():
     page("", "Slot32: plugins for Counter-Strike 1.6 servers", "Open-source AMX Mod X plugins for Counter-Strike 1.6 servers.", home_page(plugins), 0)
     for p in plugins:
         page(p["slug"], f'{p["title"]}: plugin for Counter-Strike 1.6', p["summary"], plugin_page(p), 1)
+    page("settings", "Shared settings of the Slot32 plugins", "Settings in slot32.ini that all Slot32 plugins on a server have in common.", settings_page(), 1)
     page("404.html", "Page not found", "There is no such page.", '<div class="intro"><h1>There is no such page</h1><p class="lead"><a href="/">See all plugins</a></p></div>', 0)
-    urls = "".join(f"<url><loc>{SITE}/{path}</loc></url>" for path in ["", *(p["slug"] + "/" for p in plugins)])
+    urls = "".join(f"<url><loc>{SITE}/{path}</loc></url>" for path in ["", "settings/", *(p["slug"] + "/" for p in plugins)])
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', "utf-8")
     print(f"{len(plugins)} plugins:", ", ".join(f'{p["title"]} {p["versions"][0]["number"]}' for p in plugins))
 
