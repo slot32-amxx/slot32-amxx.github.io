@@ -155,7 +155,7 @@ def home_page(plugins):
     return f'''
 <div class="intro home">
 <h1>Plugins for Counter&#8209;Strike 1.6 servers</h1>
-<p class="lead">Slot32 is a set of open-source AMX Mod X plugins. They need AMX Mod X 1.9 or 1.10, ReHLDS, ReGameDLL_CS and ReAPI. Each one is installed separately.</p>
+<p class="lead">Slot32 is a set of open-source AMX Mod X plugins. They need AMX Mod X 1.9 or 1.10, ReHLDS and ReGameDLL_CS, some also need ReAPI. Each one is installed separately.</p>
 </div>
 <section>
 <table class="list"><thead><tr><th>Plugin</th><th>Version</th><th>Released</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
