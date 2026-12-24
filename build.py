@@ -60,6 +60,8 @@ def load(name):
     summary = next(line for line in readme.split("\n")[1:] if line and not line.startswith(("[!", "#")))
     # The whole site is about Counter-Strike plugins, the page does not have to repeat it
     summary = re.sub(r"^AMX Mod X plugin for Counter-Strike 1\.6 that (\w)", lambda m: m[1].upper(), summary)
+    # It is shown as plain text
+    summary = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", summary)
     slug = title.lower()
 
     # The badge in the README of the plugin reads this file. It is about the main branch, where translators work
