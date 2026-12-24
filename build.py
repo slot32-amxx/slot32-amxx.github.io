@@ -52,12 +52,18 @@ def names(text):
     return re.sub(r"\s*<[^>]*>", "", " ".join(re.findall(r"`([^`]+)`", cells)))
 
 
+def number(tag):
+    return [int(part) for part in re.findall(r"\d+", tag)]
+
+
 def load(name):
     repo = name if "/" in name else f"{OWNER}/{name}"
     api = f"https://api.github.com/repos/{repo}"
     releases = [r for r in json.loads(request(f"{api}/releases?per_page=100")) if not r["draft"] and not r["prerelease"]]
     if not releases:
         raise SystemExit(f"{repo} has no releases")
+    # GitHub sorts them by date, but a fix of an old version may come out after a new one
+    releases.sort(key=lambda r: number(r["tag_name"]), reverse=True)
     tag = releases[0]["tag_name"]
     readme = request(f"{api}/contents/README.md?ref={tag}", raw=True).decode().replace("\r\n", "\n")
 
