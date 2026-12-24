@@ -164,15 +164,22 @@ def plugin_page(p):
 <section id="history"><h2>Version history</h2>{history}</section>'''
 
 
+def preview(p):
+    """The first screenshot that shows the plugin at work: before.png is the game without it."""
+    file = next((f for _, f in p["pictures"] if Path(f).stem != "before"), None)
+    image = f'<img src="{p["slug"]}/{html.escape(file)}" alt="" loading="lazy">' if file else '<img class="blank" src="icon.svg" alt="">'
+    # The title next to it is the same link, one is enough for the keyboard and screen readers
+    return f'<a class="preview" href="{p["slug"]}/" tabindex="-1" aria-hidden="true">{image}</a>'
+
+
 def home_page(plugins):
     e = html.escape
-    rows = "".join(f'''<tr data-updated="{moment(p["versions"][0]["date"])}" data-created="{moment(min(v["date"] for v in p["versions"]))}" data-downloads="{p["downloads"]}" data-names="{e(p["names"])}">
-<td class="name"><a href="{p["slug"]}/">{e(p["title"])}</a><p>{e(p["summary"])}</p></td>
-<td class="num">{e(p["versions"][0]["number"])}</td>
-<td class="date">{day(p["versions"][0]["date"])}</td>
-<td class="count">{p["downloads"]:,}<span class="unit"> download{"" if p["downloads"] == 1 else "s"}</span></td>
-<td class="get">{download(p["versions"][0]).split(" <span")[0]}</td>
-</tr>''' for p in plugins)
+    rows = "".join(f'''<li data-updated="{moment(p["versions"][0]["date"])}" data-created="{moment(min(v["date"] for v in p["versions"]))}" data-downloads="{p["downloads"]}" data-names="{e(p["names"])}">
+{preview(p)}
+<div class="name"><a href="{p["slug"]}/">{e(p["title"])}</a><p>{e(p["summary"])}</p></div>
+<p class="facts"><span>{e(p["versions"][0]["number"])}</span>{day(p["versions"][0]["date"])}<span class="dim">{p["downloads"]:,} download{"" if p["downloads"] == 1 else "s"}</span></p>
+{download(p["versions"][0]).split(" <span")[0]}
+</li>''' for p in plugins)
     return f'''
 <div class="intro home">
 <h1>Plugins for Counter&#8209;Strike 1.6 servers</h1>
@@ -193,7 +200,7 @@ def home_page(plugins):
 </form>
 <p class="status hidden" role="status"></p>
 <div class="none" hidden><p>No plugins match &ldquo;<b></b>&rdquo;.</p><button type="button" class="button">Clear search</button></div>
-<table class="list" tabindex="-1"><thead><tr><th>Plugin</th><th>Version</th><th>Updated</th><th class="count">Downloads</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
+<ul class="list" tabindex="-1">{rows}</ul>
 <nav class="pages" aria-label="Pages" hidden></nav>
 </section>'''
 
