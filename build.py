@@ -46,6 +46,12 @@ def section(readme, title):
     return match[1].strip() if match else ""
 
 
+def names(text):
+    """Commands and settings for the search: the code in the first column of the tables, without the arguments."""
+    cells = "".join(re.findall(r"^\|[^|\n]*", text, re.M))
+    return re.sub(r"\s*<[^>]*>", "", " ".join(re.findall(r"`([^`]+)`", cells)))
+
+
 def load(name):
     repo = name if "/" in name else f"{OWNER}/{name}"
     api = f"https://api.github.com/repos/{repo}"
@@ -89,7 +95,9 @@ def load(name):
             "archive": archive,
         })
     sections = [(s, render(section(readme, s), repo, tag)) for s in SECTIONS]
-    return {"title": title, "slug": slug, "summary": summary, "repo": repo, "pictures": pictures, "versions": versions,
+    # The other files of a release are requested by PluginUpdater and would count servers again and again
+    downloads = sum(a["download_count"] for r in releases for a in r["assets"] if a["name"].endswith((".zip", ".amxx")))
+    return {"title": title, "slug": slug, "downloads": downloads, "names": names(section(readme, "Commands") + "\n" + section(readme, "Configuration")), "summary": summary, "repo": repo, "pictures": pictures, "versions": versions,
             "sections": [(s, text) for s, text in sections if text]}
 
 
@@ -108,6 +116,10 @@ def translated(text):
 
 def day(date):
     return f'<time datetime="{date:%Y-%m-%d}">{date.day} {date:%B %Y}</time>'
+
+
+def moment(date):
+    return f"{date:%Y-%m-%dT%H:%M:%SZ}"
 
 
 def download(version, css="button"):
@@ -148,10 +160,11 @@ def plugin_page(p):
 
 def home_page(plugins):
     e = html.escape
-    rows = "".join(f'''<tr>
+    rows = "".join(f'''<tr data-updated="{moment(p["versions"][0]["date"])}" data-created="{moment(min(v["date"] for v in p["versions"]))}" data-downloads="{p["downloads"]}" data-names="{e(p["names"])}">
 <td class="name"><a href="{p["slug"]}/">{e(p["title"])}</a><p>{e(p["summary"])}</p></td>
 <td class="num">{e(p["versions"][0]["number"])}</td>
 <td class="date">{day(p["versions"][0]["date"])}</td>
+<td class="count">{p["downloads"]:,}<span class="unit"> download{"" if p["downloads"] == 1 else "s"}</span></td>
 <td class="get">{download(p["versions"][0]).split(" <span")[0]}</td>
 </tr>''' for p in plugins)
     return f'''
@@ -160,7 +173,22 @@ def home_page(plugins):
 <p class="lead">Slot32 is a set of open-source AMX Mod X plugins. They need AMX Mod X 1.9 or 1.10, ReHLDS and ReGameDLL_CS, some also need ReAPI. Each one is installed separately.</p>
 </div>
 <section>
-<table class="list"><thead><tr><th>Plugin</th><th>Version</th><th>Released</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
+<form class="tools" role="search" hidden>
+<label class="hidden" for="q">Search plugins</label>
+<input type="search" id="q" name="q" placeholder="Name, command or setting" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="sort">Sort by</label>
+<select id="sort" name="sort" autocomplete="off">
+<option value="updated">Last updated</option>
+<option value="newest">Newest first</option>
+<option value="oldest">Oldest first</option>
+<option value="name">Name</option>
+<option value="downloads">Downloads</option>
+</select>
+</form>
+<p class="status hidden" role="status"></p>
+<div class="none" hidden><p>No plugins match &ldquo;<b></b>&rdquo;.</p><button type="button" class="button">Clear search</button></div>
+<table class="list" tabindex="-1"><thead><tr><th>Plugin</th><th>Version</th><th>Updated</th><th class="count">Downloads</th><th><span class="hidden">Download</span></th></tr></thead><tbody>{rows}</tbody></table>
+<nav class="pages" aria-label="Pages" hidden></nav>
 </section>'''
 
 
