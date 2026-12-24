@@ -41,7 +41,7 @@ th { text-align: left; font-size: 14px; font-weight: normal; color: var(--dim); 
 th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
 section > markdown-accessiblity-table { display: block; overflow-x: auto; margin-bottom: 16px; }
 td code { white-space: nowrap; overflow-wrap: normal; }
-section > table:not(.list) { margin-bottom: 16px; }
+section > table { margin-bottom: 16px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; scroll-margin-top: 16px; }
 .tools label { color: var(--dim); font-size: 14px; }
 .tools input, .tools select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 0; height: 46px; padding: 0 12px; }
@@ -54,14 +54,18 @@ section > table:not(.list) { margin-bottom: 16px; }
 .pages a:hover { border-color: var(--green); }
 .pages a[aria-current] { border-color: var(--green); color: var(--green); }
 .pages span { color: var(--dim); opacity: .6; }
-.list { background: var(--panel); }
-.list td { vertical-align: middle; }
+.list { margin: 0; padding: 0; list-style: none; background: var(--panel); border-top: 1px solid var(--line); }
+.list li { display: grid; grid-template: "preview name get" 1fr "preview facts get" auto / 176px 1fr auto; gap: 8px 20px; align-items: center; margin: 0; padding: 16px; border-bottom: 1px solid var(--line); }
+.list .preview { grid-area: preview; aspect-ratio: 4 / 3; background: var(--bg); border: 1px solid var(--line); }
+.list .preview:hover { border-color: var(--orange); }
+.list .preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.list .preview .blank { padding: 0 30%; opacity: .5; }
+.list .name { grid-area: name; }
 .list .name a { font-size: 19px; font-weight: bold; color: var(--green); text-decoration: none; }
 .list .name a:hover { text-decoration: underline; }
 .list .name p { margin: 4px 0 0; font-size: 15px; }
-.list .date, .list .get, .list .num { white-space: nowrap; }
-.list .get, .list .count { text-align: right; }
-.list .unit { display: none; }
+.list .facts { grid-area: facts; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin: 0; }
+.list .button, .list .link { grid-area: get; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 20px 24px; align-items: end; padding-bottom: 44px; }
 .shots a { color: var(--dim); font-size: 14px; text-decoration: none; }
@@ -99,23 +103,13 @@ footer::before { content: ""; display: block; border-top: 1px solid var(--line);
 footer { padding-bottom: 32px; color: var(--dim); font-size: 14px; }
 footer p { margin: 0 0 6px; }
 
-@media (max-width: 860px) {
-	.list, .list tbody, .list td { display: block; }
-	.list thead { display: none; }
-	.list tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 16px; border-bottom: 1px solid var(--line); }
-	.list td { border: 0; padding: 0; }
-	.list .name { flex: 0 0 100%; margin-bottom: 10px; }
-	.list .get { flex: 0 0 100%; margin-top: 12px; }
-	.list .count { color: var(--dim); font-size: 14px; }
-	.list .unit { display: inline; }
-	.list .get { text-align: left; }
-}
-
 @media (max-width: 700px) {
 	.wrap { padding: 0 16px; }
 	.intro.home { padding: 40px 0 36px; }
 	.tools input { flex-basis: 100%; margin-right: 0; }
 	.tools select { flex: 1; }
+	.list li { grid-template: "preview name" auto "facts facts" auto "get get" auto / 112px 1fr; gap: 12px; align-items: start; }
+	.list .button, .list .link { justify-self: start; }
 	.version .get { margin-left: 0; width: 100%; }
 	.viewer { --around: 230px; padding: 64px 12px 84px; }
 	.viewer .previous, .viewer .next { top: auto; bottom: 16px; }

@@ -1,7 +1,7 @@
 // Only adds to finished pages: without this file the list is complete and a screenshot is a plain link
 document.addEventListener("DOMContentLoaded", () => {
-	const table = document.querySelector(".list");
-	if (table) setUpList(table);
+	const list = document.querySelector(".list");
+	if (list) setUpList(list);
 
 	const shots = [...document.querySelectorAll(".shots a")];
 	if (shots.length && window.HTMLDialogElement) setUpViewer(shots);
@@ -20,17 +20,17 @@ const ORDERS = {
 	downloads: (a, b) => b.downloads - a.downloads || byName(a, b),
 };
 
-function setUpList(table) {
+function setUpList(list) {
 	const tools = document.querySelector(".tools");
 	const search = tools.elements.q;
 	const sort = tools.elements.sort;
 	const status = document.querySelector(".status");
 	const none = document.querySelector(".none");
 	const pager = document.querySelector(".pages");
-	const plugins = [...table.tBodies[0].rows].map((row) => ({
+	const plugins = [...list.children].map((row) => ({
 		row,
-		name: row.querySelector("a").textContent,
-		text: `${row.cells[0].textContent} ${row.dataset.names}`.toLowerCase(),
+		name: row.querySelector(".name a").textContent,
+		text: `${row.querySelector(".name").textContent} ${row.dataset.names}`.toLowerCase(),
 		updated: row.dataset.updated,
 		created: row.dataset.created,
 		downloads: Number(row.dataset.downloads),
@@ -65,8 +65,8 @@ function setUpList(table) {
 		state.page = Math.min(state.page, pages);
 		const first = (state.page - 1) * PER_PAGE;
 
-		table.tBodies[0].replaceChildren(...found.slice(first, first + PER_PAGE).map(({ row }) => row));
-		table.hidden = !found.length;
+		list.replaceChildren(...found.slice(first, first + PER_PAGE).map(({ row }) => row));
+		list.hidden = !found.length;
 		none.hidden = found.length > 0;
 		none.querySelector("b").textContent = state.q;
 		// A space at the end of the typed text must survive
@@ -121,7 +121,7 @@ function setUpList(table) {
 		go(parse(link.search));
 		tools.scrollIntoView();
 		// The link that was used is gone, the keyboard goes on from the top of the list
-		table.focus({ preventScroll: true });
+		list.focus({ preventScroll: true });
 	});
 
 	window.addEventListener("popstate", () => {
