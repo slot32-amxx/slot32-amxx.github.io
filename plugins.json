@@ -1,5 +1,6 @@
 [
   "resetscore",
   "plugin-updater",
-  "killfade"
+  "killfade",
+  "killheal"
 ]
